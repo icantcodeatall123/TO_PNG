@@ -5,6 +5,10 @@ Explorer starts once per selected file; it runs a bundled ImageMagick 7 (`magick
 `installer/ToPNG.nsi` builds the per-user NSIS setup. `build.sh` builds everything; `tests/run_tests.py`
 runs the quality tests under Mono.
 
+## Build constraint
+- Compile ToPNG.cs only with `mcs -sdk:4.8` (see build.sh). Tests run under Mono, which has APIs that
+  .NET Framework 4.8 lacks, so a default mcs build can pass every test and still crash on Windows.
+
 ## Versions and releases
 - The version lives in three places that must match: the top `## X.Y.Z` heading of CHANGELOG.md,
   `!define VERSION "X.Y.Z"` in installer/ToPNG.nsi, and the Assembly(File)Version "X.Y.Z.0" in src/ToPNG.cs.

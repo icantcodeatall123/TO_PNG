@@ -21,7 +21,7 @@ Select one or more images, right-click, choose **TO PNG**.
 - `photo.heic` becomes `photo.png` in the same folder.
 - Existing files are never overwritten. A second conversion makes `photo (1).png`.
 - Animated GIF/WebP and multi-page TIFF files give one PNG per frame: `name-001.png`, `name-002.png`, ...
-- If a file cannot be converted, the reason is written to `%LOCALAPPDATA%\ToPNG\errors.log`.
+- Every run is logged to `%LOCALAPPDATA%\ToPNG\ToPNG.log`. If a file cannot be converted, the reason is there.
 
 ## What "full quality" means here
 
@@ -52,13 +52,13 @@ Settings > Apps > Installed apps > TO PNG > Uninstall. This removes the menu ite
 
 ## How it works
 
-`src/ToPNG.cs` is a small .NET Framework program with no console window. Explorer starts it once per selected file. It copies the file to a temp folder (so odd characters in names cannot confuse the image engine), runs the bundled [ImageMagick](https://imagemagick.org) 7 on it, and moves the finished PNG next to the original. At most two conversions run at the same time, because ImageMagick already uses every CPU core for one image.
+`src/ToPNG.cs` is a small .NET Framework 4.8 program with no console window. Explorer starts it once per selected file. It copies the file to a temp folder (so odd characters in names cannot confuse the image engine), runs the bundled [ImageMagick](https://imagemagick.org) 7 on it, and moves the finished PNG next to the original. At most two conversions run at the same time, because ImageMagick already uses every CPU core for one image.
 
 The installer (`installer/ToPNG.nsi`, built with NSIS) writes the menu item under `HKCU\Software\Classes\SystemFileAssociations\<ext>\shell\ToPNG` for each supported extension.
 
 ## Build from source
 
-On Linux with `mono-mcs` and `nsis`:
+On Linux with `mono-devel` and `nsis`:
 
 ```sh
 IM_DIR=/path/to/unpacked/ImageMagick-portable-Q16-HDRI-x64 VCOMP=/path/to/vcomp140.dll ./build.sh

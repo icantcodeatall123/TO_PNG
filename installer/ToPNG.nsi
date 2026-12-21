@@ -6,7 +6,7 @@ Unicode true
 !include "x64.nsh"
 
 !define APPNAME "TO PNG"
-!define VERSION "1.0.0"
+!define VERSION "1.0.1"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ToPNG"
 !define APPKEY "Software\ToPNG"
 ; Windows 11 shows the compact menu unless this COM class is overridden with an empty server.
@@ -225,6 +225,8 @@ Section "Uninstall"
   Delete "$INSTDIR\THIRD-PARTY.txt"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
+  Delete "$LOCALAPPDATA\ToPNG\ToPNG.log"
+  Delete "$LOCALAPPDATA\ToPNG\ToPNG.old.log"
   Delete "$LOCALAPPDATA\ToPNG\errors.log"
   RMDir "$LOCALAPPDATA\ToPNG"
 

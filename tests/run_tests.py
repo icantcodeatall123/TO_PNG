@@ -13,7 +13,7 @@ APP = os.path.join(WORK, "app")
 INP = os.path.join(WORK, "in")
 REF = os.path.join(WORK, "ref")
 TRACE = os.path.join(WORK, "trace.log")
-LOG = os.path.expanduser("~/.local/share/ToPNG/errors.log")
+LOG = os.path.expanduser("~/.local/share/ToPNG/ToPNG.log")
 ICC = "/usr/share/color/icc/ghostscript"
 P3 = os.path.join(ROOT, "installer", "profiles", "DisplayP3.icc")
 

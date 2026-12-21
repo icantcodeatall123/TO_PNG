@@ -10,8 +10,8 @@ using System.Threading;
 [assembly: AssemblyTitle("TO PNG")]
 [assembly: AssemblyProduct("TO PNG")]
 [assembly: AssemblyDescription("Converts images to PNG from the Explorer right-click menu")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 // Built as a Windows (GUI-subsystem) app so that Explorer starts it with no console window.
 static class ToPng
@@ -35,10 +35,13 @@ static class ToPng
     [STAThread]
     static int Main(string[] args)
     {
+        AppDomain.CurrentDomain.UnhandledException += (s, e) => Log("ERROR crash: " + e.ExceptionObject);
+        Log("Start, " + args.Length + " file(s): " + string.Join(" | ", args));
+
         string magick = FindMagick();
         if (magick == null)
         {
-            Log("magick.exe not found. Reinstall TO PNG.");
+            Log("ERROR magick.exe not found next to " + AppDomain.CurrentDomain.BaseDirectory + ". Reinstall TO PNG.");
             return 1;
         }
 
@@ -79,7 +82,11 @@ static class ToPng
 
     static void ConvertOne(string magick, string source)
     {
-        if (!File.Exists(source)) return;
+        if (!File.Exists(source))
+        {
+            Log("ERROR file not found: " + source);
+            return;
+        }
 
         // ImageMagick reads "[...]" in a file name as a frame selector and "%d" as a number
         // pattern. A copy with a plain name avoids both, and the PNG only appears next to the
@@ -107,7 +114,7 @@ static class ToPng
             var outputs = Directory.GetFiles(work, "out*.png").OrderBy(FrameIndex).ToList();
             if (outputs.Count == 0)
             {
-                Log("Failed: " + source + Environment.NewLine + err.Trim());
+                Log("ERROR no PNG made from " + source);
                 return;
             }
 
@@ -117,15 +124,16 @@ static class ToPng
 
             string folder = Path.GetDirectoryName(source);
             string baseName = Path.GetFileNameWithoutExtension(source);
-            if (outputs.Count == 1)
-                File.Move(outputs[0], FreeName(folder, baseName));
-            else
-                for (int i = 0; i < outputs.Count; i++)
-                    File.Move(outputs[i], FreeName(folder, baseName + "-" + (i + 1).ToString("D3")));
+            for (int i = 0; i < outputs.Count; i++)
+            {
+                string target = FreeName(folder, outputs.Count == 1 ? baseName : baseName + "-" + (i + 1).ToString("D3"));
+                File.Move(outputs[i], target);
+                Log("Made " + target);
+            }
         }
         catch (Exception ex)
         {
-            Log("Failed: " + source + Environment.NewLine + ex.Message);
+            Log("ERROR " + source + ": " + ex);
         }
         finally
         {
@@ -229,6 +237,7 @@ static class ToPng
             RedirectStandardError = true,
             RedirectStandardOutput = true,
         };
+        Log("Run magick " + arguments);
         using (var p = Process.Start(psi))
         {
             // Read stderr on another thread so that a full pipe buffer cannot block magick.
@@ -236,6 +245,8 @@ static class ToPng
             string stdout = p.StandardOutput.ReadToEnd();
             p.WaitForExit();
             stderr = err.Result;
+            Log("  exit " + p.ExitCode + (stdout.Trim().Length > 0 ? ", output: " + stdout.Trim() : "")
+                + (stderr.Trim().Length > 0 ? ", errors: " + stderr.Trim() : ""));
             return stdout;
         }
     }
@@ -245,15 +256,32 @@ static class ToPng
         return "\"" + s + "\"";
     }
 
+    // Every run is logged, not only failures: with no window, the log is the only way to see
+    // whether Explorer started the program and what it passed in.
     static void Log(string message)
     {
-        try
+        string line = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " [" + Process.GetCurrentProcess().Id + "] "
+                      + message + Environment.NewLine;
+        string path = Path.Combine(LogDir, "ToPNG.log");
+        // Several copies run at once (one per selected file) and append to the same log.
+        for (int attempt = 0; attempt < 20; attempt++)
         {
-            Directory.CreateDirectory(LogDir);
-            File.AppendAllText(Path.Combine(LogDir, "errors.log"),
-                DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + message + Environment.NewLine,
-                Encoding.UTF8);
+            try
+            {
+                Directory.CreateDirectory(LogDir);
+                var info = new FileInfo(path);
+                if (info.Exists && info.Length > 1024 * 1024)
+                    File.Copy(path, Path.Combine(LogDir, "ToPNG.old.log"), true);
+                using (var f = new FileStream(path, info.Exists && info.Length > 1024 * 1024 ? FileMode.Create : FileMode.Append,
+                                              FileAccess.Write, FileShare.Read))
+                {
+                    byte[] bytes = Encoding.UTF8.GetBytes(line);
+                    f.Write(bytes, 0, bytes.Length);
+                }
+                return;
+            }
+            catch (IOException) { Thread.Sleep(25); }
+            catch { return; }
         }
-        catch { }
     }
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 - 2026-12-21
+
+- Fixed: TO PNG did nothing on Windows. The program crashed at start because 1.0.0 was compiled against Mono's libraries instead of the .NET Framework 4.8 API that Windows has. It is now built against .NET Framework 4.8.
+- Every run is logged to `%LOCALAPPDATA%\ToPNG\ToPNG.log` (file received, each ImageMagick step, result), so a problem can be traced. The log replaces `errors.log` and is capped at about 1 MB.
+
 ## 1.0.0 - 2026-12-21
 
 First release.
