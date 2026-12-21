@@ -66,6 +66,8 @@ IM_DIR=/path/to/unpacked/ImageMagick-portable-Q16-HDRI-x64 VCOMP=/path/to/vcomp1
 
 See the top of `build.sh` for where to get those two inputs. The result is `build/ToPNG-Setup.exe`.
 
+Releases are built by GitHub Actions (`.github/workflows/release.yml`). When a push to `main` changes `CHANGELOG.md` and its top version has no release yet, the workflow downloads the pinned ImageMagick build and runtime DLL, checks their SHA-256 against the tested files, builds the installer, and publishes the release.
+
 ## Tests
 
 `tests/run_tests.py` runs the real `ToPNG.exe` under Mono against generated test images and checks pixels, bit depth, color profiles, orientation, frame handling, file naming and error handling. The last run is in `tests/last_results.json` (51 passed, 0 failed, 2 that need Windows to check).

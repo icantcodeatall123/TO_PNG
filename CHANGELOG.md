@@ -11,3 +11,4 @@ First release.
 - Animated GIF/WebP and multi-page TIFF give one full PNG per frame. Icons give the largest size only.
 - Per-user installer with no admin prompt. Optional full right-click menu on Windows 11. Clean uninstall.
 - Bundles ImageMagick 7.1.2-38 (Q16-HDRI, x64).
+- Releases are built and published by GitHub Actions.
