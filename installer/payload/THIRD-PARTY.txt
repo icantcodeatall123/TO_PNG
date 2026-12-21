@@ -1,0 +1,11 @@
+TO PNG includes these third-party parts:
+
+ImageMagick 7.1.2-38 (Q16-HDRI, x64, portable build)
+  https://imagemagick.org  -  license: magick\ImageMagick-LICENSE.txt
+
+vcomp140.dll  -  Microsoft Visual C++ OpenMP runtime 14.52.37029,
+  redistributable under the Visual Studio redistribution terms. It lets
+  ImageMagick run on PCs that do not have the Visual C++ runtime installed.
+
+DisplayP3.icc  -  Compact ICC Profiles by Clinton Ingram, CC0 1.0 (public domain)
+  https://github.com/saucecontrol/Compact-ICC-Profiles

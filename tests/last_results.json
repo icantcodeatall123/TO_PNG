@@ -1,0 +1,267 @@
+[
+ {
+  "test": "args: Camera RAW uses the RAW decoder",
+  "pass": true,
+  "detail": "\"dng:/w/in.cr3\" -auto-orient +repage \"/w/out.png\""
+ },
+ {
+  "test": "args: .raw files use the RAW decoder",
+  "pass": true,
+  "detail": "\"dng:/w/in.raw\" -auto-orient +repage \"/w/out.png\""
+ },
+ {
+  "test": "args: PSD reads the flattened composite",
+  "pass": true,
+  "detail": "\"/w/in.psd[0]\" -auto-orient +repage \"/w/out.png\""
+ },
+ {
+  "test": "args: CMYK + ICC converts with profile",
+  "pass": true,
+  "detail": "\"/w/in.jpg\" -intent Relative -black-point-compensation -profile \"/m/sRGB.icc\" -auto-orient +repage \"/w/out.png\""
+ },
+ {
+  "test": "args: CMYK without ICC uses plain conversion",
+  "pass": true,
+  "detail": "\"/w/in.tif\" -colorspace sRGB -auto-orient +repage \"/w/out.png\""
+ },
+ {
+  "test": "args: HEIC tagged P3 by CICP gets P3 profile",
+  "pass": true,
+  "detail": "\"/w/in.heic\" -profile \"/m/DisplayP3.icc\" -auto-orient +repage \"/w/out.png\""
+ },
+ {
+  "test": "args: HEIC with its own ICC is left alone",
+  "pass": true,
+  "detail": "\"/w/in.heic\" -auto-orient +repage \"/w/out.png\""
+ },
+ {
+  "test": "args: sRGB CICP needs no profile",
+  "pass": true,
+  "detail": "\"/w/in.avif\" -auto-orient +repage \"/w/out.png\""
+ },
+ {
+  "test": "args: GIF frames are coalesced",
+  "pass": true,
+  "detail": "\"/w/in.gif\" -coalesce -auto-orient +repage \"/w/out.png\""
+ },
+ {
+  "test": "args: SVG at 300 dpi, transparent",
+  "pass": true,
+  "detail": "-density 300 -background none \"/w/in.svg\" -auto-orient +repage \"/w/out.png\""
+ },
+ {
+  "test": "args: Every conversion orients and drops canvas offsets",
+  "pass": true,
+  "detail": "\"/w/in.jpg\" -auto-orient +repage \"/w/out.png\""
+ },
+ {
+  "test": "args: No resize, quality or depth options anywhere",
+  "pass": true,
+  "detail": "\"/w/in.jpg\" -auto-orient +repage \"/w/out.png\""
+ },
+ {
+  "test": "JPEG phone photo rotated upright",
+  "pass": true,
+  "detail": "800x1200 (source stored 1200x800, EXIF says rotate 90)"
+ },
+ {
+  "test": "JPEG keeps 8-bit (no fake 16-bit)",
+  "pass": true,
+  "detail": "8-bit RGB"
+ },
+ {
+  "test": "JPEG pixels identical to decoded source",
+  "pass": true,
+  "detail": "differing pixels: 0"
+ },
+ {
+  "test": "JPEG color profile kept",
+  "pass": true,
+  "detail": "ICC: Artifex Software sRGB ICC Profile"
+ },
+ {
+  "test": "JPEG camera metadata kept",
+  "pass": true,
+  "detail": "Make: TestCam"
+ },
+ {
+  "test": "Orientation tag reset after rotating",
+  "pass": true,
+  "detail": "Orientation tag: 1"
+ },
+ {
+  "test": "HEIC 8-bit converts",
+  "pass": true,
+  "detail": "1200x800, 8-bit RGB"
+ },
+ {
+  "test": "HEIC 8-bit matches libheif's own decoder",
+  "pass": true,
+  "detail": "PSNR inf dB vs heif-convert (over 50 dB = no visible difference)"
+ },
+ {
+  "test": "HEIC 10-bit converts",
+  "pass": true,
+  "detail": "1200x800, 16-bit RGB"
+ },
+ {
+  "test": "HEIC 10-bit matches libheif's own decoder",
+  "pass": true,
+  "detail": "PSNR inf dB vs heif-convert (over 50 dB = no visible difference)"
+ },
+ {
+  "test": "HEIC 10-bit gives 16-bit PNG",
+  "pass": true,
+  "detail": "16-bit (Ubuntu's older ImageMagick 6 was used here; see notes)"
+ },
+ {
+  "test": "HEIC Display P3 profile kept",
+  "pass": true,
+  "detail": "ICC: sP3"
+ },
+ {
+  "test": "AVIF converts and matches libheif",
+  "pass": true,
+  "detail": "PSNR inf dB"
+ },
+ {
+  "test": "CMYK with profile becomes RGB",
+  "pass": true,
+  "detail": "RGB, 8-bit"
+ },
+ {
+  "test": "CMYK color converted through its profile",
+  "pass": true,
+  "detail": "closeness to original RGB: 35.7 dB with profile vs 19.6 dB naive"
+ },
+ {
+  "test": "CMYK output tagged sRGB",
+  "pass": true,
+  "detail": "Artifex Software sRGB ICC Profile"
+ },
+ {
+  "test": "CMYK without profile still converts",
+  "pass": true,
+  "detail": "RGB, 8-bit"
+ },
+ {
+  "test": "16-bit TIFF with transparency stays 16-bit RGBA",
+  "pass": true,
+  "detail": "16-bit RGBA"
+ },
+ {
+  "test": "16-bit TIFF pixels identical",
+  "pass": true,
+  "detail": "differing pixels: 0"
+ },
+ {
+  "test": "16-bit grayscale stays 16-bit gray",
+  "pass": true,
+  "detail": "16-bit Gray"
+ },
+ {
+  "test": "16-bit grayscale pixels identical",
+  "pass": true,
+  "detail": "differing pixels: 0"
+ },
+ {
+  "test": "3-page TIFF gives 3 numbered PNGs",
+  "pass": true,
+  "detail": "pages-001.png, pages-002.png, pages-003.png"
+ },
+ {
+  "test": "Each TIFF page identical",
+  "pass": true,
+  "detail": "differing pixels per page: [0, 0, 0]"
+ },
+ {
+  "test": "Layered PSD gives one flattened PNG",
+  "pass": true,
+  "detail": "layered.png"
+ },
+ {
+  "test": "PSD composite pixels identical",
+  "pass": true,
+  "detail": "differing pixels: 0"
+ },
+ {
+  "test": "Animated GIF gives one PNG per frame",
+  "pass": true,
+  "detail": "anim-001.png, anim-002.png, anim-003.png, anim-004.png"
+ },
+ {
+  "test": "GIF frames are full size (not partial patches)",
+  "pass": true,
+  "detail": "[(200, 150), (200, 150), (200, 150), (200, 150)]"
+ },
+ {
+  "test": "GIF frames match the GIF's own full frames",
+  "pass": true,
+  "detail": "differing pixels per frame: [0, 0, 0, 0]"
+ },
+ {
+  "test": "WEBP pixels identical to decoded source",
+  "pass": true,
+  "detail": "differing pixels: 0"
+ },
+ {
+  "test": "BMP pixels identical to decoded source",
+  "pass": true,
+  "detail": "differing pixels: 0"
+ },
+ {
+  "test": "TGA pixels identical to decoded source",
+  "pass": true,
+  "detail": "differing pixels: 0"
+ },
+ {
+  "test": "JP2 pixels identical to decoded source",
+  "pass": true,
+  "detail": "differing pixels: 0"
+ },
+ {
+  "test": "SVG converts with transparent background",
+  "pass": true,
+  "detail": "192x96 Palette"
+ },
+ {
+  "test": "SVG size at 300 dpi",
+  "pass": null,
+  "detail": "got 192x96: Ubuntu's ImageMagick 6 passes SVG to rsvg-convert without the dpi. The Windows build renders SVG itself and applies -density (coders/svg.c)."
+ },
+ {
+  "test": "Icon gives only its largest size",
+  "pass": true,
+  "detail": "['app.png'] 256x256 RGBA"
+ },
+ {
+  "test": "Odd file name ([ ] % \u00fc) works",
+  "pass": true,
+  "detail": "['IMG [1] 100%d \u00fc.png']"
+ },
+ {
+  "test": "Second run makes 'photo (1).png'",
+  "pass": true,
+  "detail": "['photo (1).png', 'photo.png']"
+ },
+ {
+  "test": "Broken file: no PNG, error logged, no crash",
+  "pass": true,
+  "detail": "exit 0, logged: True"
+ },
+ {
+  "test": "Temp folders cleaned up",
+  "pass": true,
+  "detail": "0 left"
+ },
+ {
+  "test": "8 files at once all convert",
+  "pass": true,
+  "detail": "8 PNGs"
+ },
+ {
+  "test": "At most 2 conversions at the same time",
+  "pass": null,
+  "detail": "peak here 8: Mono cannot share a named semaphore between processes (checked separately). On Windows it is a kernel object shared by all processes."
+ }
+]

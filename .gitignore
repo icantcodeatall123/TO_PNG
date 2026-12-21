@@ -1,0 +1,5 @@
+build/
+installer/payload/magick/
+installer/payload/magick-payload.zip
+installer/payload/ToPNG.exe
+__pycache__/
