@@ -1,0 +1,82 @@
+name: Release
+
+# A push to main that changes CHANGELOG.md publishes the version at the top of the
+# changelog, if that version has no release yet.
+on:
+  push:
+    branches: [main]
+    paths: [CHANGELOG.md]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  IM_VERSION: 7.1.2-38
+  # The exact binaries that passed tests/run_tests.py. A changed download fails the build.
+  MAGICK_SHA256: 14fc555bab302f398e4b954a4a4d7590dca6b6def6f5e48ff9c5ee84485c327a
+  VCOMP_SHA256: 294397f642d824a97de354aa625f993a97f34d729eca1bde56d5a897ae574888
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read version
+        id: v
+        run: |
+          ver=$(grep -m1 -oP '^## \K[0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md)
+          grep -q "!define VERSION \"$ver\"" installer/ToPNG.nsi \
+            || { echo "::error::installer/ToPNG.nsi VERSION is not $ver"; exit 1; }
+          grep -q "AssemblyFileVersion(\"$ver.0\")" src/ToPNG.cs \
+            || { echo "::error::src/ToPNG.cs AssemblyFileVersion is not $ver.0"; exit 1; }
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          if gh release view "v$ver" >/dev/null 2>&1; then
+            echo "v$ver is already released. Nothing to do."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install build tools
+        if: steps.v.outputs.exists == 'false'
+        run: sudo apt-get update -q && sudo apt-get install -y -q mono-mcs nsis p7zip-full
+
+      - name: Get ImageMagick
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          curl -fsSL -o im.7z "https://github.com/ImageMagick/ImageMagick/releases/download/$IM_VERSION/ImageMagick-$IM_VERSION-portable-Q16-HDRI-x64.7z"
+          7z x -y -oim im.7z > /dev/null
+          echo "$MAGICK_SHA256  im/magick.exe" | sha256sum -c -
+
+      # Microsoft's OpenMP runtime, needed by magick.exe on PCs without the Visual C++
+      # runtime. The scikit-learn Windows wheel ships the signed DLL.
+      - name: Get vcomp140.dll
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          pip download scikit-learn==1.10.0 --no-deps --only-binary=:all: --platform win_amd64 --python-version 3.12 -d wheel -q
+          unzip -j -o -q wheel/*.whl 'sklearn/.libs/vcomp140.dll' -d vc
+          echo "$VCOMP_SHA256  vc/vcomp140.dll" | sha256sum -c -
+
+      - name: Build installer
+        if: steps.v.outputs.exists == 'false'
+        run: IM_DIR="$PWD/im" VCOMP="$PWD/vc/vcomp140.dll" sh build.sh
+
+      - name: Publish release
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          ver=${{ steps.v.outputs.version }}
+          sha=$(sha256sum build/ToPNG-Setup.exe | cut -d' ' -f1)
+          {
+            echo '**Download `ToPNG-Setup.exe` below and run it.** It installs for your user account only (no admin prompt). The installer is not code-signed, so SmartScreen may show "Windows protected your PC": click **More info**, then **Run anyway**.'
+            echo
+            awk -v v="$ver" '$0 ~ "^## "v {f=1; next} /^## / && f {exit} f' CHANGELOG.md
+            echo
+            echo 'Requires 64-bit Windows 10 or 11.'
+            echo
+            echo "SHA-256 of ToPNG-Setup.exe: \`$sha\`"
+          } > notes.md
+          gh release create "v$ver" build/ToPNG-Setup.exe --target "$GITHUB_SHA" --title "TO PNG $ver" --notes-file notes.md
