@@ -21,3 +21,9 @@ runs the quality tests under Mono.
 - Do not write a comment when the code, names, or types already make the purpose clear.
 - Use inline comments only for context that is not obvious: kernel or library bug workarounds (cite the
   issue), concurrency invariants, how a threshold or constant was derived, and alternatives that you rejected.
+
+## Two-computer rules
+- Run `git pull` before you start work.
+- Work on a branch, not on `main`.
+- Commit and push the branch at the end of each session. Do not change the version number.
+- Merge to `main` and change the version number only when I ask for a release.
